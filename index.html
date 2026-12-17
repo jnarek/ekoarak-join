@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ekoarak: join a game</title>
+<meta name="robots" content="noindex">
+<style>
+  body { margin: 0; min-height: 100vh; background: #000; color: #fff; font-family: system-ui, sans-serif;
+         display: flex; align-items: center; justify-content: center; text-align: center; }
+  main { max-width: 420px; padding: 32px 24px; }
+  h1 { color: #ff9f00; font-size: 44px; margin: 0 0 8px; letter-spacing: 1px; }
+  p { color: #b3aca2; font-size: 17px; line-height: 1.45; }
+  .code { font-size: 46px; font-weight: 800; letter-spacing: 8px; color: #ff9f00; margin: 18px 0; }
+  a.btn { display: block; background: #ff9f00; color: #000; font-weight: 800; font-size: 19px; text-decoration: none;
+          padding: 18px; border-radius: 999px; margin: 22px 0 12px; }
+  small { color: #8a847b; }
+</style>
+</head>
+<body>
+<main>
+  <h1>ekoarak</h1>
+  <p id="lead">Your friend invited you to a reversed-song duel.</p>
+  <div class="code" id="code">······</div>
+  <a class="btn" id="open" href="#">Open in Ekoarak</a>
+  <p id="hint">If the app doesn't open, start Ekoarak, tap Online 1v1 and type the code.</p>
+  <small id="noapp">No app yet? Ask your friend to send you the Ekoarak APK.</small>
+</main>
+<script>
+  var T = {
+    ru: ["Друг зовёт вас на дуэль перевёрнутых песен.", "Открыть в Ekoarak", "Если приложение не открылось, запустите Ekoarak, выберите «Онлайн 1 на 1» и введите код.", "Нет приложения? Попросите друга прислать APK Ekoarak."],
+    hy: ["Ընկերդ քեզ կանչում է հակառակ երգերի մենամարտի։", "Բացել Ekoarak-ում", "Եթե հավելվածը չբացվի, բացեք Ekoarak, ընտրեք «Առցանց 1-ը 1-ի դեմ» և մուտքագրեք կոդը։", "Հավելված չունե՞ք։ Խնդրեք ընկերոջը ուղարկել Ekoarak APK-ն։"]
+  };
+  var lang = (navigator.language || "en").slice(0, 2), t = T[lang];
+  function $(i) { return document.getElementById(i); }
+  if (t) { document.documentElement.lang = lang; $("lead").textContent = t[0]; $("open").textContent = t[1]; $("hint").textContent = t[2]; $("noapp").textContent = t[3]; }
+  var c = (new URLSearchParams(location.search).get("c") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+  if (c) document.getElementById("code").textContent = c;
+  var deep = "ekoarak://join?c=" + c;
+  var intent = "intent://join?c=" + c + "#Intent;scheme=ekoarak;package=app.ekoarak;end";
+  var link = /android/i.test(navigator.userAgent) ? intent : deep;
+  document.getElementById("open").href = link;
+  if (c) setTimeout(function () { location.href = link; }, 400);
+</script>
+</body>
+</html>
