@@ -27,20 +27,32 @@
   <small id="noapp">No app yet? Ask your friend to send you the Ekoarak APK.</small>
 </main>
 <script>
+  // ?c=CODE joins a game; ?f=CODE adds a friend.
   var T = {
-    ru: ["Друг зовёт вас на дуэль перевёрнутых песен.", "Открыть в Ekoarak", "Если приложение не открылось, запустите Ekoarak, выберите «Онлайн 1 на 1» и введите код.", "Нет приложения? Попросите друга прислать APK Ekoarak."],
-    hy: ["Ընկերդ քեզ կանչում է հակառակ երգերի մենամարտի։", "Բացել Ekoarak-ում", "Եթե հավելվածը չբացվի, բացեք Ekoarak, ընտրեք «Առցանց 1-ը 1-ի դեմ» և մուտքագրեք կոդը։", "Հավելված չունե՞ք։ Խնդրեք ընկերոջը ուղարկել Ekoarak APK-ն։"]
+    en: { game: ["Your friend invited you to a reversed-song duel.", "If the app doesn't open, start Ekoarak, tap Online 1v1 and type the code."],
+          friend: ["Your friend wants to add you on Ekoarak.", "If the app doesn't open, start Ekoarak, go to Online 1v1 → Friends and type the code."],
+          open: "Open in Ekoarak", noapp: "No app yet? Ask your friend to send you the Ekoarak APK." },
+    ru: { game: ["Друг зовёт вас на дуэль перевёрнутых песен.", "Если приложение не открылось, запустите Ekoarak, выберите «Онлайн 1 на 1» и введите код."],
+          friend: ["Друг хочет добавить вас в Ekoarak.", "Если приложение не открылось, запустите Ekoarak, откройте «Онлайн 1 на 1» → «Друзья» и введите код."],
+          open: "Открыть в Ekoarak", noapp: "Нет приложения? Попросите друга прислать APK Ekoarak." },
+    hy: { game: ["Ընկերդ քեզ կանչում է հակառակ երգերի մենամարտի։", "Եթե հավելվածը չբացվի, բացեք Ekoarak, ընտրեք «Առցանց 1-ը 1-ի դեմ» և մուտքագրեք կոդը։"],
+          friend: ["Ընկերդ ուզում է քեզ ավելացնել Ekoarak-ում։", "Եթե հավելվածը չբացվի, բացեք Ekoarak, «Առցանց 1-ը 1-ի դեմ» → «Ընկերներ» և մուտքագրեք կոդը։"],
+          open: "Բացել Ekoarak-ում", noapp: "Հավելված չունե՞ք։ Խնդրեք ընկերոջը ուղարկել Ekoarak APK-ն։" }
   };
-  var lang = (navigator.language || "en").slice(0, 2), t = T[lang];
+  var lang = (navigator.language || "en").slice(0, 2), t = T[lang] || T.en;
   function $(i) { return document.getElementById(i); }
-  if (t) { document.documentElement.lang = lang; $("lead").textContent = t[0]; $("open").textContent = t[1]; $("hint").textContent = t[2]; $("noapp").textContent = t[3]; }
-  var c = (new URLSearchParams(location.search).get("c") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
-  if (c) document.getElementById("code").textContent = c;
-  var deep = "ekoarak://join?c=" + c;
-  var intent = "intent://join?c=" + c + "#Intent;scheme=ekoarak;package=app.ekoarak;end";
+  function clean(v) { return (v || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6); }
+  var q = new URLSearchParams(location.search), c = clean(q.get("c")), f = clean(q.get("f"));
+  var key = f && !c ? "f" : "c", code = key === "f" ? f : c, words = key === "f" ? t.friend : t.game;
+  document.documentElement.lang = T[lang] ? lang : "en";
+  if (key === "f") document.title = "Ekoarak: add a friend";
+  $("lead").textContent = words[0]; $("hint").textContent = words[1]; $("open").textContent = t.open; $("noapp").textContent = t.noapp;
+  if (code) $("code").textContent = code;
+  var deep = "ekoarak://join?" + key + "=" + code;
+  var intent = "intent://join?" + key + "=" + code + "#Intent;scheme=ekoarak;package=app.ekoarak;end";
   var link = /android/i.test(navigator.userAgent) ? intent : deep;
-  document.getElementById("open").href = link;
-  if (c) setTimeout(function () { location.href = link; }, 400);
+  $("open").href = link;
+  if (code) setTimeout(function () { location.href = link; }, 400);
 </script>
 </body>
 </html>
